@@ -20,6 +20,9 @@
 - Registered the bait box block and BlockItem on both loaders.
 - Added the bait box tooltip on its BlockItem.
 - Updated the bait box blockstate/model JSON for 1.20.1 naming.
+- Ported first-pass fish slice behavior: nutrition, saturation, display-name NBT tooltip helper.
+- Ported first-pass fillet/scaling knife behavior: tier durability, shared tooltip, non-enchantable.
+- Added default item-model aliases for registry ids that still use the old subfolder model files.
 - Removed template `examplemod` entrypoints and mixin examples.
 - Fixed Fabric remap packaging to use the development jar produced by Loom.
 - Temporarily disabled Forge mixin reobf wiring until real mixins are migrated.
@@ -32,8 +35,9 @@
 - Custom fishing hook entities need a full 1.20.1 rewrite against modern entity registration, synced data, interaction, and renderer APIs.
 - The old custom crafting recipe classes should be migrated to modern serializers or data-driven recipes where possible.
 - Loot table paths and formats changed after 1.12.2. Existing JSON files need validation and likely relocation under `data/fishingmadebetter/loot_tables`.
-- Resource models and loot tables were copied from 1.12.2 and still need in-game validation against 1.20.1 resource loading.
-- Item behavior is currently placeholder. Durability, food properties, bucket behavior, rod attachments, fish slicing/scaling, and tracker logic still need to be ported from the old item subclasses.
+- Resource loot tables were copied from 1.12.2 and still need in-game validation against 1.20.1 resource loading.
+- Item behavior is partially ported. Bucket behavior, rod attachments, fish slicing/scaling recipes, tracker logic, and rod behavior still need to be ported from the old item subclasses.
+- Knife crafting remainder behavior needs to be handled in modern recipe logic so crafting damages the tool instead of consuming it.
 - The bait box block is registered, but its old block entity inventory/feed behavior has not been ported yet.
 - JEI integration is not portable as-is. Re-add against a 1.20.1-compatible JEI API after core recipes/items are stable.
 

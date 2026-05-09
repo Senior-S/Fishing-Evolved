@@ -60,7 +60,7 @@ public class FishingMadeBetterFabric implements ModInitializer {
     }
 
     private static Item createItem(String path) {
-        Item item = new Item(new Item.Properties());
+        Item item = ModItems.create(path);
         REGISTERED_ITEMS.put(path, item);
         return item;
     }

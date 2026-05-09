@@ -35,7 +35,7 @@ public class FishingMadeBetterForge {
 
         ModItems.ITEMS.forEach(definition -> REGISTERED_ITEMS.put(
                 definition.path(),
-                ITEMS.register(definition.path(), () -> new Item(new Item.Properties()))
+                ITEMS.register(definition.path(), () -> ModItems.create(definition.path()))
         ));
 
         CREATIVE_MODE_TABS.register("main", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)

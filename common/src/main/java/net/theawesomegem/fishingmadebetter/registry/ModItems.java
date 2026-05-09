@@ -1,6 +1,10 @@
 package net.theawesomegem.fishingmadebetter.registry;
 
 import java.util.List;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Tiers;
+import net.theawesomegem.fishingmadebetter.common.item.FishSliceItem;
+import net.theawesomegem.fishingmadebetter.common.item.KnifeItem;
 import net.theawesomegem.fishingmadebetter.Constants;
 
 public final class ModItems {
@@ -43,6 +47,20 @@ public final class ModItems {
 
     private static ItemDefinition item(String path) {
         return new ItemDefinition(Constants.MOD_ID, path);
+    }
+
+    public static Item create(String path) {
+        return switch (path) {
+            case "fillet_knife_wood" -> new KnifeItem(Tiers.WOOD, "item.fishingmadebetter.fillet_knife.tooltip");
+            case "fillet_knife_iron" -> new KnifeItem(Tiers.IRON, "item.fishingmadebetter.fillet_knife.tooltip");
+            case "fillet_knife_diamond" -> new KnifeItem(Tiers.DIAMOND, "item.fishingmadebetter.fillet_knife.tooltip");
+            case "scaling_knife_wood" -> new KnifeItem(Tiers.WOOD, "item.fishingmadebetter.scaling_knife.tooltip");
+            case "scaling_knife_iron" -> new KnifeItem(Tiers.IRON, "item.fishingmadebetter.scaling_knife.tooltip");
+            case "scaling_knife_diamond" -> new KnifeItem(Tiers.DIAMOND, "item.fishingmadebetter.scaling_knife.tooltip");
+            case "fish_slice_raw" -> new FishSliceItem(2, 0.1F);
+            case "fish_slice_cooked" -> new FishSliceItem(6, 0.8F);
+            default -> new Item(new Item.Properties());
+        };
     }
 
     public record ItemDefinition(String namespace, String path) {
