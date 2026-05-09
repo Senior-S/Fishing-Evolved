@@ -1,5 +1,5 @@
 {
     "variants": {
-        "normal": { "model": "fishingmadebetter:baitbox" }
+        "": { "model": "fishingmadebetter:block/baitbox" }
     }
 }
