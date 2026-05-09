@@ -13,6 +13,10 @@
 - Added a common item definition list for the items registered by the 1.12.2 `ItemManager`.
 - Added first-pass Forge and Fabric item registration for the migrated item ids.
 - Copied the 1.12.2 `assets/fishingmadebetter` resources into the common module.
+- Corrected assets into the `assets/fishingmadebetter` namespace folder.
+- Converted `en_us.lang` to 1.20.1 `en_us.json` and updated basic item/block translation keys.
+- Added a shared creative tab for the migrated item placeholders on both Forge and Fabric.
+- Added icon assets for Fabric and Forge metadata.
 - Removed template `examplemod` entrypoints and mixin examples.
 - Fixed Fabric remap packaging to use the development jar produced by Loom.
 - Temporarily disabled Forge mixin reobf wiring until real mixins are migrated.
@@ -25,7 +29,7 @@
 - Custom fishing hook entities need a full 1.20.1 rewrite against modern entity registration, synced data, interaction, and renderer APIs.
 - The old custom crafting recipe classes should be migrated to modern serializers or data-driven recipes where possible.
 - Loot table paths and formats changed after 1.12.2. Existing JSON files need validation and likely relocation under `data/fishingmadebetter/loot_tables`.
-- Language files moved from `.lang` to JSON. `en_us.lang` needs conversion to `assets/fishingmadebetter/lang/en_us.json`.
+- Resource models and loot tables were copied from 1.12.2 and still need in-game validation against 1.20.1 resource loading.
 - Item behavior is currently placeholder. Durability, food properties, bucket behavior, rod attachments, fish slicing/scaling, and tracker logic still need to be ported from the old item subclasses.
 - The bait box block and block entity are not yet registered in the 1.20.1 target.
 - JEI integration is not portable as-is. Re-add against a 1.20.1-compatible JEI API after core recipes/items are stable.
@@ -34,7 +38,6 @@
 
 - Convert language/resources to 1.20.1 formats and fix any broken model texture paths.
 - Port item classes by behavior group: knives, fish slices, trackers, attachments, rods, buckets.
-- Add creative tab support for both loaders.
 - Port the bait box block and block entity.
 - Rebuild fishing data storage and networking.
 - Port custom hooks, renderers, HUD, and keybinds.
