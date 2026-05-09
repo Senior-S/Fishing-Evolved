@@ -36,3 +36,7 @@ loom {
         }
     }
 }
+
+tasks.named('remapJar') {
+    inputFile.set(tasks.named('jar').flatMap { it.archiveFile })
+}

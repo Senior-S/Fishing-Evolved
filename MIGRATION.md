@@ -1,0 +1,41 @@
+# Fishing Made Better 1.20.1 Migration
+
+## Source Baseline
+
+- Original mod: Forge 1.12.2 in `../1.12.2`.
+- Target template: multiloader Forge/Fabric 1.20.1 in this folder.
+- A local git repository was initialized here and the untouched template was committed as `Baseline multiloader 1.20.1 template`.
+
+## Completed
+
+- Replaced the template mod id/package surface with `fishingmadebetter` and `net.theawesomegem.fishingmadebetter`.
+- Added Forge and Fabric entrypoints.
+- Added a common item definition list for the items registered by the 1.12.2 `ItemManager`.
+- Added first-pass Forge and Fabric item registration for the migrated item ids.
+- Copied the 1.12.2 `assets/fishingmadebetter` resources into the common module.
+- Removed template `examplemod` entrypoints and mixin examples.
+- Fixed Fabric remap packaging to use the development jar produced by Loom.
+- Temporarily disabled Forge mixin reobf wiring until real mixins are migrated.
+- Verified `gradlew build` succeeds for common, Fabric, and Forge.
+
+## Migration Notes
+
+- 1.12.2 Forge lifecycle/proxy code does not carry forward directly. The old `Primary`, `CommonProxy`, and `ClientProxy` responsibilities need to be split into common bootstrap, Forge event registration, Fabric callbacks, and client-only loader entrypoints.
+- 1.12.2 capabilities need redesign. Forge capabilities still exist, but Fabric needs a separate storage/component approach or a common abstraction backed by loader-specific implementations.
+- Custom fishing hook entities need a full 1.20.1 rewrite against modern entity registration, synced data, interaction, and renderer APIs.
+- The old custom crafting recipe classes should be migrated to modern serializers or data-driven recipes where possible.
+- Loot table paths and formats changed after 1.12.2. Existing JSON files need validation and likely relocation under `data/fishingmadebetter/loot_tables`.
+- Language files moved from `.lang` to JSON. `en_us.lang` needs conversion to `assets/fishingmadebetter/lang/en_us.json`.
+- Item behavior is currently placeholder. Durability, food properties, bucket behavior, rod attachments, fish slicing/scaling, and tracker logic still need to be ported from the old item subclasses.
+- The bait box block and block entity are not yet registered in the 1.20.1 target.
+- JEI integration is not portable as-is. Re-add against a 1.20.1-compatible JEI API after core recipes/items are stable.
+
+## Next Steps
+
+- Convert language/resources to 1.20.1 formats and fix any broken model texture paths.
+- Port item classes by behavior group: knives, fish slices, trackers, attachments, rods, buckets.
+- Add creative tab support for both loaders.
+- Port the bait box block and block entity.
+- Rebuild fishing data storage and networking.
+- Port custom hooks, renderers, HUD, and keybinds.
+- Run `gradlew build` after each major slice and commit working checkpoints.
