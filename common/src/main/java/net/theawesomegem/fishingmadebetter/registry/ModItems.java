@@ -8,6 +8,9 @@ import net.theawesomegem.fishingmadebetter.common.item.KnifeItem;
 import net.theawesomegem.fishingmadebetter.common.item.attachment.BobberItem;
 import net.theawesomegem.fishingmadebetter.common.item.attachment.HookItem;
 import net.theawesomegem.fishingmadebetter.common.item.attachment.ReelItem;
+import net.theawesomegem.fishingmadebetter.common.item.tracker.FishTrackerItem;
+import net.theawesomegem.fishingmadebetter.common.item.tracker.FishTrackerItem.TrackingLiquid;
+import net.theawesomegem.fishingmadebetter.common.item.tracker.FishTrackerItem.TrackingVision;
 import net.theawesomegem.fishingmadebetter.Constants;
 
 public final class ModItems {
@@ -62,6 +65,11 @@ public final class ModItems {
             case "scaling_knife_diamond" -> new KnifeItem(Tiers.DIAMOND, "item.fishingmadebetter.scaling_knife.tooltip");
             case "fish_slice_raw" -> new FishSliceItem(2, 0.1F);
             case "fish_slice_cooked" -> new FishSliceItem(6, 0.8F);
+            case "fish_tracker_iron" -> new FishTrackerItem(TrackingVision.BAD, TrackingLiquid.WATER, 50);
+            case "fish_tracker_gold" -> new FishTrackerItem(TrackingVision.NORMAL, TrackingLiquid.WATER, 100);
+            case "fish_tracker_diamond" -> new FishTrackerItem(TrackingVision.BEST, TrackingLiquid.WATER, 150);
+            case "fish_tracker_obsidian" -> new FishTrackerItem(TrackingVision.BEST, TrackingLiquid.LAVA, 100);
+            case "fish_tracker_void" -> new FishTrackerItem(TrackingVision.BEST, TrackingLiquid.VOID, 100);
             case "reel_basic" -> new ReelItem(new Item.Properties().stacksTo(16), 40, 2, true);
             case "reel_fast" -> new ReelItem(new Item.Properties().durability(192), 75, 6, false);
             case "reel_long" -> new ReelItem(new Item.Properties().durability(256), 150, 4, false);
