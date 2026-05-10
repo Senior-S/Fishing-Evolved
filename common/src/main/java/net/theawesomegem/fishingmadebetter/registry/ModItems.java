@@ -5,6 +5,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Tiers;
 import net.theawesomegem.fishingmadebetter.common.item.FishSliceItem;
 import net.theawesomegem.fishingmadebetter.common.item.KnifeItem;
+import net.theawesomegem.fishingmadebetter.common.item.attachment.BobberItem;
+import net.theawesomegem.fishingmadebetter.common.item.attachment.HookItem;
+import net.theawesomegem.fishingmadebetter.common.item.attachment.ReelItem;
 import net.theawesomegem.fishingmadebetter.Constants;
 
 public final class ModItems {
@@ -59,6 +62,19 @@ public final class ModItems {
             case "scaling_knife_diamond" -> new KnifeItem(Tiers.DIAMOND, "item.fishingmadebetter.scaling_knife.tooltip");
             case "fish_slice_raw" -> new FishSliceItem(2, 0.1F);
             case "fish_slice_cooked" -> new FishSliceItem(6, 0.8F);
+            case "reel_basic" -> new ReelItem(new Item.Properties().stacksTo(16), 40, 2, true);
+            case "reel_fast" -> new ReelItem(new Item.Properties().durability(192), 75, 6, false);
+            case "reel_long" -> new ReelItem(new Item.Properties().durability(256), 150, 4, false);
+            case "bobber_basic" -> new BobberItem(new Item.Properties().stacksTo(16), false, false, 0, 0, true);
+            case "bobber_obsidian" -> new BobberItem(new Item.Properties().durability(512), true, false, 0, 0, false);
+            case "bobber_void" -> new BobberItem(new Item.Properties().durability(128), false, true, 0, 0, false);
+            case "bobber_heavy" -> new BobberItem(new Item.Properties().durability(256), false, false, 3, 0, false);
+            case "bobber_lightweight" -> new BobberItem(new Item.Properties().durability(128), false, false, 0, 4, false);
+            case "hook_basic" -> new HookItem(new Item.Properties().stacksTo(16), 0, 0, 0, 0, true);
+            case "hook_barbed" -> new HookItem(new Item.Properties().durability(256), 4, 0, 0, 0, false);
+            case "hook_fatty" -> new HookItem(new Item.Properties().durability(64), 0, 0, 0, 35, false);
+            case "hook_shiny" -> new HookItem(new Item.Properties().durability(192), 0, 0, 20, 0, false);
+            case "hook_magnetic" -> new HookItem(new Item.Properties().durability(256), 0, 20, 0, 0, false);
             default -> new Item(new Item.Properties());
         };
     }
