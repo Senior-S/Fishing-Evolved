@@ -1,12 +1,12 @@
 {
     "parent": "minecraft:block/cube",
     "textures": {
-        "particle": "fishingmadebetter:blocks/baitbox_side",
-        "down": "minecraft:block/oak_planks",
-        "up": "fishingmadebetter:blocks/baitbox_side",
-        "north": "fishingmadebetter:blocks/baitbox_front",
-        "east": "fishingmadebetter:blocks/baitbox_side",
-        "south": "fishingmadebetter:blocks/baitbox_front",
-        "west": "fishingmadebetter:blocks/baitbox_side"
+        "particle": "fishingmadebetter:block/baitbox_side",
+        "down": "fishingmadebetter:block/baitbox_side",
+        "up": "fishingmadebetter:block/baitbox_side",
+        "north": "fishingmadebetter:block/baitbox_front",
+        "east": "fishingmadebetter:block/baitbox_side",
+        "south": "fishingmadebetter:block/baitbox_front",
+        "west": "fishingmadebetter:block/baitbox_side"
     }
 }

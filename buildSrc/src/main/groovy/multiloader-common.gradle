@@ -42,6 +42,14 @@ repositories {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
     }
+    maven {
+        name = 'Xander Maven'
+        url = 'https://maven.isxander.dev/releases'
+    }
+    maven {
+        name = 'KotlinForForge'
+        url = 'https://thedarkcolour.github.io/KotlinForForge/'
+    }
 }
 
 // Declare capabilities on the outgoing configurations.
@@ -99,6 +107,7 @@ processResources {
             "forge_loader_version_range": forge_loader_version_range,
             'credits'                      : credits,
             'java_version'                 : java_version
+            , 'yacl_version'               : yacl_version
     ]
 
     var jsonExpandProps = expandProps.collectEntries {

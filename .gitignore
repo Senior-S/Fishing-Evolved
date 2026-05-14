@@ -1,23 +1,43 @@
-# eclipse
-bin
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Minecraft/dev runtime output
+run/
+runs/
+eclipse/
+logs/
+crash-reports/
+debug.log
+latest.log
+*.log
+hs_err_pid*
+replay_pid*
+
+# Compiled output
+bin/
+out/
+*.class
+
+# Eclipse
 *.launch
-.settings
-.metadata
+.settings/
+.metadata/
 .classpath
 .project
 
-# idea
-out
+# IntelliJ IDEA
+.idea/
 *.ipr
 *.iws
 *.iml
-.idea/*
-!.idea/scopes
 
-# gradle
-build
-.gradle
+# VS Code
+.vscode/
 
-# other
-eclipse
-run
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

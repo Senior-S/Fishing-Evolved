@@ -1,6 +1,6 @@
 {
     "parent": "item/generated",
     "textures": {
-        "layer0": "fishingmadebetter:items/attachment/hook/hook_barbed"
+        "layer0": "fishingmadebetter:item/attachment/hook/hook_barbed"
     }
 }

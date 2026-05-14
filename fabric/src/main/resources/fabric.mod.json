@@ -16,6 +16,9 @@
     "entrypoints": {
         "main": [
             "net.theawesomegem.fishingmadebetter.FishingMadeBetterFabric"
+        ],
+        "client": [
+            "net.theawesomegem.fishingmadebetter.FishingMadeBetterFabricClient"
         ]
     },
     "mixins": [
@@ -27,6 +30,8 @@
         "minecraft": "${minecraft_version}",
         "java": ">=17"
     },
-    "suggests": {}
+    "suggests": {
+        "yet_another_config_lib_v3": ">=${yacl_version}"
+    }
 }
   

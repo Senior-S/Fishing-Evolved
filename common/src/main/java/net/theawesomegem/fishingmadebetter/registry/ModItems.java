@@ -3,8 +3,12 @@ package net.theawesomegem.fishingmadebetter.registry;
 import java.util.List;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Tiers;
+import net.theawesomegem.fishingmadebetter.common.item.BaitBucketItem;
+import net.theawesomegem.fishingmadebetter.common.item.BetterFishingRodItem;
+import net.theawesomegem.fishingmadebetter.common.item.FishBucketItem;
 import net.theawesomegem.fishingmadebetter.common.item.FishSliceItem;
 import net.theawesomegem.fishingmadebetter.common.item.KnifeItem;
+import net.theawesomegem.fishingmadebetter.common.item.KnifeItem.KnifeType;
 import net.theawesomegem.fishingmadebetter.common.item.attachment.BobberItem;
 import net.theawesomegem.fishingmadebetter.common.item.attachment.HookItem;
 import net.theawesomegem.fishingmadebetter.common.item.attachment.ReelItem;
@@ -57,12 +61,15 @@ public final class ModItems {
 
     public static Item create(String path) {
         return switch (path) {
-            case "fillet_knife_wood" -> new KnifeItem(Tiers.WOOD, "item.fishingmadebetter.fillet_knife.tooltip");
-            case "fillet_knife_iron" -> new KnifeItem(Tiers.IRON, "item.fishingmadebetter.fillet_knife.tooltip");
-            case "fillet_knife_diamond" -> new KnifeItem(Tiers.DIAMOND, "item.fishingmadebetter.fillet_knife.tooltip");
-            case "scaling_knife_wood" -> new KnifeItem(Tiers.WOOD, "item.fishingmadebetter.scaling_knife.tooltip");
-            case "scaling_knife_iron" -> new KnifeItem(Tiers.IRON, "item.fishingmadebetter.scaling_knife.tooltip");
-            case "scaling_knife_diamond" -> new KnifeItem(Tiers.DIAMOND, "item.fishingmadebetter.scaling_knife.tooltip");
+            case "fishing_rod_wood" -> new BetterFishingRodItem(Tiers.WOOD);
+            case "fishing_rod_iron" -> new BetterFishingRodItem(Tiers.IRON);
+            case "fishing_rod_diamond" -> new BetterFishingRodItem(Tiers.DIAMOND);
+            case "fillet_knife_wood" -> new KnifeItem(Tiers.WOOD, "item.fishingmadebetter.fillet_knife.tooltip", KnifeType.FILLET);
+            case "fillet_knife_iron" -> new KnifeItem(Tiers.IRON, "item.fishingmadebetter.fillet_knife.tooltip", KnifeType.FILLET);
+            case "fillet_knife_diamond" -> new KnifeItem(Tiers.DIAMOND, "item.fishingmadebetter.fillet_knife.tooltip", KnifeType.FILLET);
+            case "scaling_knife_wood" -> new KnifeItem(Tiers.WOOD, "item.fishingmadebetter.scaling_knife.tooltip", KnifeType.SCALING);
+            case "scaling_knife_iron" -> new KnifeItem(Tiers.IRON, "item.fishingmadebetter.scaling_knife.tooltip", KnifeType.SCALING);
+            case "scaling_knife_diamond" -> new KnifeItem(Tiers.DIAMOND, "item.fishingmadebetter.scaling_knife.tooltip", KnifeType.SCALING);
             case "fish_slice_raw" -> new FishSliceItem(2, 0.1F);
             case "fish_slice_cooked" -> new FishSliceItem(6, 0.8F);
             case "fish_tracker_iron" -> new FishTrackerItem(TrackingVision.BAD, TrackingLiquid.WATER, 50);
@@ -83,6 +90,8 @@ public final class ModItems {
             case "hook_fatty" -> new HookItem(new Item.Properties().durability(64), 0, 0, 0, 35, false);
             case "hook_shiny" -> new HookItem(new Item.Properties().durability(192), 0, 0, 20, 0, false);
             case "hook_magnetic" -> new HookItem(new Item.Properties().durability(256), 0, 20, 0, 0, false);
+            case "fish_bucket" -> new FishBucketItem();
+            case "bait_bucket" -> new BaitBucketItem();
             default -> new Item(new Item.Properties());
         };
     }

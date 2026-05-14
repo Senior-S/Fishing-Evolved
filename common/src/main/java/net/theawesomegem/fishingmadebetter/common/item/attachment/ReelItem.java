@@ -29,6 +29,10 @@ public class ReelItem extends Item {
         return reelSpeed;
     }
 
+    public boolean isCraftingOnly() {
+        return craftingOnly;
+    }
+
     @Override
     public boolean isEnchantable(ItemStack stack) {
         return false;

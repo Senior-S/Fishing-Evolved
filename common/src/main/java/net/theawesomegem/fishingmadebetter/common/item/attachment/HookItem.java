@@ -41,6 +41,10 @@ public class HookItem extends Item {
         return weightModifier;
     }
 
+    public boolean isCraftingOnly() {
+        return craftingOnly;
+    }
+
     @Override
     public boolean isEnchantable(ItemStack stack) {
         return false;
