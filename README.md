@@ -1,6 +1,6 @@
 # Fishing Evolved
 
-Fishing Evolved is a modern Minecraft 1.20.1 revival and expansion of the classic Fishing Made Better experience.
+Fishing Evolved is a modern Minecraft 1.20.1 fishing overhaul with active reeling, modular rods, bait, fish tracking, and dynamic fish populations.
 
 It rebuilds fishing into a deeper, more active system with customizable rods, bait, fish tracking, fish populations, and a hands-on reeling minigame. The goal is to make fishing feel like a real progression path instead of a passive wait-and-click loop.
 
@@ -54,5 +54,5 @@ If you have ideas, bugs, balance feedback, fish-data suggestions, or compatibili
 
 ## Credits
 
-- `TheAwesomeGem` for the original Fishing Made Better mod.
+- `TheAwesomeGem` for the original mod that inspired this revival.
 - `SeniorS` for the 1.20.1 multiloader revival.

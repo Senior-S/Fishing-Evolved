@@ -2,3 +2,344 @@ plugins {
     id 'fabric-loom' version '1.9-SNAPSHOT' apply(false)
     id 'net.neoforged.moddev.legacyforge' version '2.0.77' apply(false)
 }
+
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+def modrinthApi = 'https://api.modrinth.com/v2'
+def modrinthProjectSlug = 'fishing-evolved'
+def modrinthUserAgent = 'Senior-S/Fishing-Evolved local release'
+def curseForgeApi = 'https://minecraft.curseforge.com/api'
+def curseForgeProjectSlug = 'fishing-evolved'
+def curseForgeProjectId = 1543414
+def curseForgeMinecraft1201 = 9990
+def curseForgeFabric = 7499
+def curseForgeForge = 7498
+def modrinthDescription = '''# Fishing Evolved
+
+**Fishing Evolved** is a modern Minecraft 1.20.1 fishing overhaul with active reeling, modular rods, bait, fish tracking, and dynamic fish populations.
+
+It rebuilds fishing into a deeper, more active system with customizable rods, bait, fish tracking, fish populations, and a hands-on reeling minigame. The goal is to make fishing feel like a real progression path instead of a passive wait-and-click loop.
+
+[Join the Discord](https://discord.gg/6c6cDU2mKj)
+
+## Features
+
+- Active reeling gameplay with line tension, distance, fish tugging, and failure states.
+- Modular fishing rods with interchangeable reels, bobbers, hooks, and bait.
+- Wood, iron, and diamond fishing rods with attachment durability.
+- Water, lava, and void fishing through specialized bobbers and hook entities.
+- Fish availability based on liquid, depth, altitude, biome, dimension, time, weather, light, rarity, and bait.
+- Fish trackers for probing nearby fish populations and finding rare catches.
+- Bait buckets for automatic rebaiting and bait boxes for helping local fish reproduce.
+- Fish buckets, fish slices, fillet knives, and scaling knives for fish handling and processing.
+- Configurable client HUD placement for the reeling overlay.
+- Cross-loader support for Fabric and Forge on Minecraft 1.20.1.
+
+## Requirements
+
+### Fabric
+
+- Minecraft **1.20.1**
+- Java **17**
+- Fabric Loader **0.16.9+**
+- Fabric API
+
+### Forge
+
+- Minecraft **1.20.1**
+- Java **17**
+- Forge **47.2.30+**
+
+## Optional Integration
+
+- YetAnotherConfigLib **3.6.6+1.20.1** for the client config screen.
+
+## Credits
+
+- **TheAwesomeGem** for the original mod that inspired this revival.
+- **SeniorS** for the 1.20.1 multiloader revival.
+
+## Support
+
+Found a bug, balance issue, or compatibility problem? Open an issue on GitHub or join the Discord.
+
+- [GitHub Issues](https://github.com/Senior-S/Fishing-Evolved/issues)
+- [Discord](https://discord.gg/6c6cDU2mKj)
+'''
+
+def modrinthToken = {
+    def token = System.getenv('MODRINTH_TOKEN') ?: findProperty('modrinthToken')
+    if (!token) {
+        throw new GradleException('MODRINTH_TOKEN environment variable or -PmodrinthToken is required.')
+    }
+    token
+}
+
+def curseForgeToken = {
+    def token = System.getenv('CURSEFORGE_TOKEN') ?: System.getenv('CURSEFORGE_API_TOKEN') ?: findProperty('curseForgeToken')
+    if (!token) {
+        throw new GradleException('CURSEFORGE_TOKEN environment variable or -PcurseForgeToken is required.')
+    }
+    token
+}
+
+def requestJson = { String method, String endpoint, Map payload = null ->
+    List<String> command = [
+            'curl', '-sS', '--fail-with-body',
+            '-X', method,
+            "${modrinthApi}${endpoint}",
+            '-H', "Authorization: ${modrinthToken()}",
+            '-H', "User-Agent: ${modrinthUserAgent}",
+            '-H', 'Content-Type: application/json'
+    ]
+    if (payload != null) {
+        File payloadFile = File.createTempFile('fishing-evolved-modrinth-', '.json')
+        payloadFile.text = JsonOutput.toJson(payload)
+        command += ['--data-binary', "@${payloadFile.absolutePath}"]
+    }
+
+    ByteArrayOutputStream stdout = new ByteArrayOutputStream()
+    ByteArrayOutputStream stderr = new ByteArrayOutputStream()
+    def result = exec {
+        commandLine command
+        standardOutput = stdout
+        errorOutput = stderr
+        ignoreExitValue = true
+    }
+    result.rethrowFailure()
+    if (result.exitValue != 0) {
+        throw new GradleException("Modrinth API curl failed with exit ${result.exitValue}: ${stdout.toString('UTF-8')}${stderr.toString('UTF-8')}")
+    }
+
+    String text = stdout.toString('UTF-8')
+    text ? new JsonSlurper().parseText(text) : null
+}
+
+def requestMultipart = { String method, String endpoint, Map data, Map<String, File> files ->
+    File payloadFile = File.createTempFile('fishing-evolved-modrinth-', '.json')
+    payloadFile.text = JsonOutput.toJson(data)
+
+    List<String> command = [
+            'curl', '-sS', '--fail-with-body',
+            '-X', method,
+            "${modrinthApi}${endpoint}",
+            '-H', "Authorization: ${modrinthToken()}",
+            '-H', "User-Agent: ${modrinthUserAgent}",
+            '-F', "data=<${payloadFile.absolutePath};type=application/json"
+    ]
+    files.each { String partName, File file ->
+        command += ['-F', "${partName}=@${file.absolutePath}"]
+    }
+
+    ByteArrayOutputStream stdout = new ByteArrayOutputStream()
+    ByteArrayOutputStream stderr = new ByteArrayOutputStream()
+    def result = exec {
+        commandLine command
+        standardOutput = stdout
+        errorOutput = stderr
+        ignoreExitValue = true
+    }
+    result.rethrowFailure()
+    if (result.exitValue != 0) {
+        throw new GradleException("Modrinth API curl failed with exit ${result.exitValue}: ${stdout.toString('UTF-8')}${stderr.toString('UTF-8')}")
+    }
+
+    String text = stdout.toString('UTF-8')
+    text ? new JsonSlurper().parseText(text) : null
+}
+
+def requestCurseForgeMultipart = { String endpoint, Map metadata, File file ->
+    File payloadFile = File.createTempFile('fishing-evolved-curseforge-', '.json')
+    payloadFile.text = JsonOutput.toJson(metadata)
+
+    List<String> command = [
+            'curl', '-L', '-sS', '--fail-with-body',
+            '-X', 'POST',
+            "${curseForgeApi}${endpoint}",
+            '-H', "X-Api-Token: ${curseForgeToken()}",
+            '-F', "metadata=<${payloadFile.absolutePath};type=application/json",
+            '-F', "file=@${file.absolutePath}"
+    ]
+
+    ByteArrayOutputStream stdout = new ByteArrayOutputStream()
+    ByteArrayOutputStream stderr = new ByteArrayOutputStream()
+    def result = exec {
+        commandLine command
+        standardOutput = stdout
+        errorOutput = stderr
+        ignoreExitValue = true
+    }
+    result.rethrowFailure()
+    if (result.exitValue != 0) {
+        throw new GradleException("CurseForge API curl failed with exit ${result.exitValue}: ${stdout.toString('UTF-8')}${stderr.toString('UTF-8')}")
+    }
+
+    String text = stdout.toString('UTF-8')
+    text ? new JsonSlurper().parseText(text) : null
+}
+
+def projectPayload = {
+    [
+            slug        : modrinthProjectSlug,
+            title       : 'Fishing Evolved',
+            description : 'A deeper Minecraft fishing system with active reeling, modular rods, bait, fish tracking, and dynamic fish populations.',
+            categories  : ['adventure', 'equipment', 'food'],
+            client_side : 'required',
+            server_side : 'required',
+            body        : modrinthDescription,
+            license_id  : 'MIT',
+            project_type: 'mod',
+            issues_url  : 'https://github.com/Senior-S/Fishing-Evolved/issues',
+            source_url  : 'https://github.com/Senior-S/Fishing-Evolved',
+            discord_url : 'https://discord.gg/6c6cDU2mKj'
+    ]
+}
+
+tasks.register('syncModrinthProject') {
+    group = 'publishing'
+    description = 'Creates or updates the Modrinth project page.'
+
+    doLast {
+        File outputDir = file("$buildDir/modrinth")
+        outputDir.mkdirs()
+
+        Map payload = projectPayload()
+        def project
+        try {
+            project = requestJson('GET', "/project/${modrinthProjectSlug}")
+            Map updatePayload = new LinkedHashMap(payload)
+            updatePayload.remove('slug')
+            updatePayload.remove('project_type')
+            project = requestJson('PATCH', "/project/${modrinthProjectSlug}", updatePayload)
+            if (project == null) {
+                project = requestJson('GET', "/project/${modrinthProjectSlug}")
+            }
+        } catch (GradleException exception) {
+            if (!exception.message.contains('HTTP 404')) {
+                throw exception
+            }
+            Map createPayload = new LinkedHashMap(payload)
+            createPayload.requested_status = 'draft'
+            File icon = file('common/src/main/resources/assets/fishingmadebetter/icon.png')
+            project = requestMultipart('POST', '/project', createPayload, ['icon': icon])
+        }
+
+        file("$outputDir/project-id.txt").text = project.id
+        logger.lifecycle("Synced Modrinth project ${project.slug} (${project.id})")
+    }
+}
+
+def publishModrinthVersionTask = { String loaderName, String versionSuffix, String jarPath, List<Map> dependencies ->
+    tasks.register("publishModrinth${loaderName.capitalize()}") {
+        group = 'publishing'
+        description = "Publishes the ${loaderName} jar to Modrinth."
+        dependsOn 'syncModrinthProject', ":${loaderName}:build"
+
+        doLast {
+            File jar = file(jarPath)
+            if (!jar.exists()) {
+                throw new GradleException("Expected release jar does not exist: ${jar}")
+            }
+
+            String projectId = file("$buildDir/modrinth/project-id.txt").text.trim()
+            String displayLoader = loaderName == 'forge' ? 'Forge' : 'Fabric'
+            String changelog = findProperty('modrinthChangelog') ?: "Fishing Evolved ${version} for Minecraft ${minecraft_version}."
+            String releaseType = findProperty('modrinthReleaseType') ?: 'release'
+            Map payload = [
+                    name          : "Fishing Evolved ${version} ${displayLoader}",
+                    version_number: "${version}+${versionSuffix}",
+                    changelog     : changelog,
+                    dependencies  : dependencies,
+                    game_versions : [minecraft_version],
+                    version_type  : releaseType,
+                    loaders       : [loaderName],
+                    featured      : true,
+                    status        : 'listed',
+                    project_id    : projectId,
+                    file_parts    : ['file'],
+                    primary_file  : 'file'
+            ]
+
+            requestMultipart('POST', '/version', payload, ['file': jar])
+            logger.lifecycle("Published ${jar.name} to Modrinth")
+        }
+    }
+}
+
+publishModrinthVersionTask('fabric', 'fabric', "fabric/build/libs/${archives_name}-fabric-${minecraft_version}-${version}.jar", [
+        [project_id: 'P7dR8mSH', dependency_type: 'required'],
+        [project_id: '1eAoo2KR', dependency_type: 'optional']
+])
+
+publishModrinthVersionTask('forge', 'forge', "forge/build/libs/${archives_name}-forge-${minecraft_version}-${version}.jar", [
+        [project_id: '1eAoo2KR', dependency_type: 'optional']
+])
+
+tasks.register('requestModrinthReview') {
+    group = 'publishing'
+    description = 'Requests Modrinth review for the project.'
+    dependsOn 'publishModrinthFabric', 'publishModrinthForge'
+
+    doLast {
+        requestJson('PATCH', "/project/${modrinthProjectSlug}", [requested_status: 'approved'])
+        logger.lifecycle('Requested Modrinth review')
+    }
+}
+
+tasks.register('publishModrinth') {
+    group = 'publishing'
+    description = 'Builds, publishes Fabric and Forge jars to Modrinth, and requests project review.'
+    dependsOn 'requestModrinthReview'
+}
+
+def publishCurseForgeVersionTask = { String loaderName, String jarPath, List<Integer> gameVersionIds, List<Map> relations ->
+    tasks.register("publishCurseForge${loaderName.capitalize()}") {
+        group = 'publishing'
+        description = "Publishes the ${loaderName} jar to CurseForge."
+        dependsOn ":${loaderName}:build"
+
+        doLast {
+            File jar = file(jarPath)
+            if (!jar.exists()) {
+                throw new GradleException("Expected release jar does not exist: ${jar}")
+            }
+
+            String changelog = findProperty('curseForgeChangelog') ?: findProperty('modrinthChangelog') ?: "Fishing Evolved ${version} for Minecraft ${minecraft_version}."
+            String releaseType = findProperty('curseForgeReleaseType') ?: findProperty('modrinthReleaseType') ?: 'release'
+            String displayLoader = loaderName == 'forge' ? 'Forge' : 'Fabric'
+            Map metadata = [
+                    changelog    : changelog,
+                    changelogType: 'markdown',
+                    displayName  : "Fishing Evolved ${version} ${displayLoader}",
+                    gameVersions : gameVersionIds,
+                    releaseType  : releaseType,
+                    relations    : [projects: relations]
+            ]
+
+            def response = requestCurseForgeMultipart("/projects/${curseForgeProjectId}/upload-file", metadata, jar)
+            logger.lifecycle("Published ${jar.name} to CurseForge as file ${response?.id ?: '(unknown id)'}")
+        }
+    }
+}
+
+publishCurseForgeVersionTask('fabric', "fabric/build/libs/${archives_name}-fabric-${minecraft_version}-${version}.jar", [curseForgeMinecraft1201, curseForgeFabric], [
+        [slug: 'fabric-api', type: 'requiredDependency'],
+        [slug: 'yacl', type: 'optionalDependency']
+])
+
+publishCurseForgeVersionTask('forge', "forge/build/libs/${archives_name}-forge-${minecraft_version}-${version}.jar", [curseForgeMinecraft1201, curseForgeForge], [
+        [slug: 'yacl', type: 'optionalDependency']
+])
+
+tasks.register('publishCurseForge') {
+    group = 'publishing'
+    description = 'Builds and publishes Fabric and Forge jars to CurseForge.'
+    dependsOn 'publishCurseForgeFabric', 'publishCurseForgeForge'
+}
+
+tasks.register('publishAll') {
+    group = 'publishing'
+    description = 'Builds and publishes Fabric and Forge jars to Modrinth and CurseForge.'
+    dependsOn 'publishModrinth', 'publishCurseForge'
+}
